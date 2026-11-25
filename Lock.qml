@@ -17,7 +17,8 @@ Scope {
     }
     PamContext {
         id: pam
-        config: Quickshell.env("FOLIO_PAM_CONFIG") || "swaylock"
+        // Use Arch's standard login PAM stack unless the session config overrides it.
+        config: Quickshell.env("FOLIO_PAM_CONFIG") || "login"
         configDirectory: Quickshell.env("FOLIO_PAM_DIRECTORY") || "/etc/pam.d"
         onPamMessage: {
             if (responseRequired)
