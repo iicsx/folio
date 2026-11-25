@@ -113,6 +113,11 @@ QtObject {
             }
         }
     }
+    // Match Folio's former one-pixel Sway container border using Hyprland's global border width.
+    property Process borderStyler: Process {
+        command: ["hyprctl", "keyword", "general:border_size", "1"]
+        running: true
+    }
     property Process query: Process {
         command: ["sh", "-c", "printf '{\"clients\":%s,\"workspaces\":%s,\"monitors\":%s}' " +
             "\"$(hyprctl -j clients)\" \"$(hyprctl -j workspaces)\" \"$(hyprctl -j monitors)\""]

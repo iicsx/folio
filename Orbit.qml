@@ -207,11 +207,15 @@ Item {
             const x = event.x / orbit.dot, y = event.y / orbit.dot;
             if (orbit.dragging !== -1) {
                 const onto = orbit.under(x, y, orbit.dragging);
-                if (onto !== -1)
-                    Quickshell.execDetached(["swaymsg", '[workspace="^' + orbit.placed[orbit.dragging].desk + '$"] move container to workspace ' + orbit.placed[onto].desk]);
+                if (onto !== -1) {
+                    const source = orbit.placed[orbit.dragging].desk;
+                    const target = orbit.placed[onto].desk;
+                    Desktop.windows.filter(w => w.workspace === source).forEach(w =>
+                        Quickshell.execDetached(["hyprctl", "dispatch", "movetoworkspace", target + ",address:" + w.id]));
+                }
                 orbit.dragging = -1;
             } else if (held !== -1) {
-                Quickshell.execDetached(["swaymsg", "workspace", orbit.placed[held].desk]);
+                Quickshell.execDetached(["hyprctl", "dispatch", "workspace", orbit.placed[held].desk]);
             } else {
                 ShellState.ask("anything");
             }

@@ -26,7 +26,7 @@ PanelWindow {
     })
     function follow(link: string): void {
         if (link.startsWith("desk:"))
-            Quickshell.execDetached(["swaymsg", "workspace", link.slice(5)]);
+            Quickshell.execDetached(["hyprctl", "dispatch", "workspace", link.slice(5)]);
         else if (link === "pause")
             player?.togglePlaying();
         else if (link === "missed")
