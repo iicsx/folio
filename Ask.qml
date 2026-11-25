@@ -44,7 +44,9 @@ PanelWindow {
         // shell, and must not be stopped when the shell is restarted.
         const path = [home + "/.local/bin", home + "/.cargo/bin", Quickshell.env("PATH") || "/usr/local/bin:/usr/bin"].join(":");
         if (result.kind === "window") {
-            Quickshell.execDetached(["hyprctl", "dispatch", "focuswindow", "address:" + result.window.id]);
+            const code = "for _, w in ipairs(hl.get_windows()) do if w.address == " + JSON.stringify(result.window.id) +
+                " then hl.dispatch(hl.dsp.focus({ window = w })) end end";
+            Quickshell.execDetached(["hyprctl", "eval", code]);
         } else if (result.kind === "project") {
             Quickshell.execDetached({
                 command: ["systemd-run", "--user", "--scope", "--collect", "--quiet", "--", "/usr/bin/env", "PATH=" + path].concat(["kitty", "ws", "open", result.project])
@@ -100,7 +102,7 @@ PanelWindow {
                 player?.next();
                 break;
             case "logout":
-                Quickshell.execDetached(["hyprctl", "dispatch", "exit"]);
+                Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.exit()"]);
                 break;
             case "restart":
                 Quickshell.execDetached(["systemctl", "reboot"]);
@@ -284,7 +286,7 @@ PanelWindow {
                         ask.run(ask.first);
                     } else if (input.text.length === 0 && !ask.clipboard && event.key >= Qt.Key_0 && event.key <= Qt.Key_9) {
                         ShellState.close();
-                        Quickshell.execDetached(["hyprctl", "dispatch", "workspace", event.key === Qt.Key_0 ? "10" : String(event.key - Qt.Key_0)]);
+                        Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.focus({ workspace = " + JSON.stringify(event.key === Qt.Key_0 ? "10" : String(event.key - Qt.Key_0)) + " })"]);
                     } else {
                         return;
                     }

@@ -210,12 +210,15 @@ Item {
                 if (onto !== -1) {
                     const source = orbit.placed[orbit.dragging].desk;
                     const target = orbit.placed[onto].desk;
-                    Desktop.windows.filter(w => w.workspace === source).forEach(w =>
-                        Quickshell.execDetached(["hyprctl", "dispatch", "movetoworkspace", target + ",address:" + w.id]));
+                    Desktop.windows.filter(w => w.workspace === source).forEach(w => {
+                        const code = "for _, w in ipairs(hl.get_windows()) do if w.address == " + JSON.stringify(w.id) +
+                            " then hl.dispatch(hl.dsp.focus({ window = w })); hl.dispatch(hl.dsp.window.move({ workspace = " + JSON.stringify(target) + " })) end end";
+                        Quickshell.execDetached(["hyprctl", "eval", code]);
+                    });
                 }
                 orbit.dragging = -1;
             } else if (held !== -1) {
-                Quickshell.execDetached(["hyprctl", "dispatch", "workspace", orbit.placed[held].desk]);
+                Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.focus({ workspace = " + JSON.stringify(orbit.placed[held].desk) + " })"]);
             } else {
                 ShellState.ask("anything");
             }

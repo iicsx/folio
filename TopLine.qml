@@ -115,7 +115,7 @@ PanelWindow {
                     anchors.margins: -10 * line.u
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: Quickshell.execDetached(["hyprctl", "dispatch", "workspace", desk.modelData])
+                    onClicked: Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.focus({ workspace = " + JSON.stringify(desk.modelData) + " })"])
                 }
             }
         }

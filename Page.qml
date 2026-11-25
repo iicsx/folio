@@ -26,7 +26,7 @@ PanelWindow {
     })
     function follow(link: string): void {
         if (link.startsWith("desk:"))
-            Quickshell.execDetached(["hyprctl", "dispatch", "workspace", link.slice(5)]);
+            Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.focus({ workspace = " + JSON.stringify(link.slice(5)) + " })"]);
         else if (link === "pause")
             player?.togglePlaying();
         else if (link === "missed")

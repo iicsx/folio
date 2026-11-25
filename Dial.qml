@@ -268,7 +268,7 @@ Item {
         onClicked: event => {
             const w = where(event);
             if (dial.read)
-                Quickshell.execDetached(["hyprctl", "dispatch", "workspace", dial.read.desk]);
+                Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.focus({ workspace = " + JSON.stringify(dial.read.desk) + " })"]);
             else if (w.far >= 64 && w.far <= 80 && dial.player?.canSeek && dial.player.length > 0)
                 dial.player.position = w.part * dial.player.length;
             else
