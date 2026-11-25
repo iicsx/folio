@@ -1,7 +1,6 @@
 pragma Singleton
 import QtQuick
 import Quickshell
-import Quickshell.I3
 import Quickshell.Io
 
 QtObject {
@@ -44,7 +43,7 @@ QtObject {
                 root.view = kept;
         }
     }
-    readonly property var focusedScreen: Quickshell.screens.find(s => s.name === I3.focusedMonitor?.name) || Quickshell.screens[0]
+    readonly property var focusedScreen: Quickshell.screens.find(s => s.name === Desktop.focusedMonitor) || Quickshell.screens[0]
     function ask(what: string): void {
         if (asking && about === what) {
             asking = false;

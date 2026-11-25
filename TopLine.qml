@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
-import Quickshell.I3
 import Quickshell.Wayland
 import Quickshell.Widgets
 import QtQuick.Effects
@@ -14,7 +13,7 @@ PanelWindow {
     id: line
     readonly property real u: Theme.unit(screen)
     readonly property string here: Desktop.showing[screen.name] ?? ""
-    readonly property var desks: RailLogic.workspaceNames(I3.workspaces.values, screen.name, Desktop.occupied)
+    readonly property var desks: RailLogic.workspaceNames(Desktop.workspaces, screen.name, Desktop.occupied)
     readonly property var lit: Desktop.windows.find(w => w.focused && w.workspace === line.here) ?? null
     readonly property var player: Media.player
     readonly property var audio: Pipewire.defaultAudioSink?.audio ?? null
@@ -32,7 +31,7 @@ PanelWindow {
     PwObjectTracker {
         objects: Pipewire.defaultAudioSink ? [Pipewire.defaultAudioSink] : []
     }
-    onDesksChanged: Desktop.noteWaiting(I3.workspaces.values.filter(w => w.urgent).map(w => w.name))
+    onDesksChanged: Desktop.noteWaiting(Desktop.workspaces.filter(w => w.urgent).map(w => w.name))
 
     Row {
         id: who
@@ -68,7 +67,7 @@ PanelWindow {
                 id: desk
                 required property string modelData
                 readonly property bool current: modelData === line.here
-                readonly property var entry: I3.workspaces.values.find(w => w.name === modelData)
+                readonly property var entry: Desktop.workspaces.find(w => w.name === modelData)
                 width: label.width
                 height: label.height
                 Row {
@@ -116,7 +115,7 @@ PanelWindow {
                     anchors.margins: -10 * line.u
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: I3.dispatch("workspace " + JSON.stringify(desk.modelData))
+                    onClicked: Quickshell.execDetached(["hyprctl", "dispatch", "workspace", desk.modelData])
                 }
             }
         }

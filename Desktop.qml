@@ -8,6 +8,8 @@ QtObject {
     id: desktop
     property var windows: []
     property var showing: ({})
+    property var workspaces: []
+    property string focusedMonitor: ""
     readonly property var occupied: Array.from(new Set(windows.map(w => w.workspace)))
     property var recent: ({})
     property FileView history: FileView {
@@ -112,21 +114,20 @@ QtObject {
         }
     }
     property Process query: Process {
-        command: ["swaymsg", "-r", "-t", "get_tree"]
+        command: ["sh", "-c", "printf '{\"clients\":%s,\"workspaces\":%s,\"monitors\":%s}' " +
+            "\"$(hyprctl -j clients)\" \"$(hyprctl -j workspaces)\" \"$(hyprctl -j monitors)\""]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
                     const tree = JSON.parse(text);
                     desktop.windows = Logic.windows(tree);
                     desktop.showing = Logic.showing(tree);
+                    desktop.workspaces = Logic.hyprWorkspaces(tree);
+                    desktop.focusedMonitor = (tree.monitors.find(m => m.focused) || {}).name || "";
                     const shown = desktop.showing[Object.keys(desktop.showing)[0]] ?? "";
                     if (shown !== desktop.notedDesk || desktop.windows.some(w => w.workspace === shown) !== desktop.notedBusy)
                         desktop.note();
-                    const frames = Logic.frameUpdates(tree);
-                    if (frames.length > 0 && !framer.running) {
-                        framer.command = ["swaymsg", frames.join("; ")];
-                        framer.running = true;
-                    }
+
                 } catch (error) {
                     console.warn("Folio window list:", error);
                 }
@@ -137,11 +138,8 @@ QtObject {
                 desktop.debounce.restart();
         }
     }
-    property Process framer: Process {
-        stdout: StdioCollector {}
-    }
     property Process events: Process {
-        command: ["swaymsg", "-m", "-r", "-t", "subscribe", '["window","workspace","output"]']
+        command: ["sh", "-c", "sock=\"$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock\"; exec socat - UNIX-CONNECT:\"$sock\""]
         running: true
         stdout: SplitParser {
             onRead: desktop.refresh()

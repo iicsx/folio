@@ -1,6 +1,16 @@
 .pragma library
 
-function windows(tree) {
+function windows(state) {
+    if (Array.isArray(state.clients)) {
+        var workspaces = {};
+        (state.workspaces || []).forEach(function(w) { workspaces[w.id] = w.name; });
+        return state.clients.map(function(c) {
+            return { id: c.address, app: String(c.class || c.initialClass || ""),
+                title: String(c.title || c.initialTitle || ""),
+                workspace: workspaces[c.workspace.id] || c.workspace.name || String(c.workspace.id),
+                focused: !!c.focused, urgent: false };
+        });
+    }
     var found = [];
     function visit(node, workspace) {
         if (node.type === "workspace") {
@@ -30,12 +40,28 @@ function windows(tree) {
 }
 
 function showing(tree) {
+    if (Array.isArray(tree.monitors)) {
+        var active = {};
+        tree.monitors.forEach(function(m) { active[m.name] = String(m.activeWorkspace.name || m.activeWorkspace.id); });
+        return active;
+    }
     var seen = {};
+
     (tree.nodes || []).forEach(function(output) {
         if (output.type === "output" && output.name !== "__i3" && output.current_workspace)
             seen[output.name] = output.current_workspace;
     });
     return seen;
+}
+
+function hyprWorkspaces(state) {
+    var monitors = {};
+    (state.monitors || []).forEach(function(m) { monitors[m.name] = m; });
+    return (state.workspaces || []).map(function(w) {
+        return { name: w.name || String(w.id), active: !!w.hasfullscreen ||
+            Object.keys(monitors).some(function(n) { return String(monitors[n].activeWorkspace.name || monitors[n].activeWorkspace.id) === String(w.name || w.id); }),
+            monitor: { name: w.monitor || "" }, urgent: false };
+    });
 }
 
 function frameUpdates(tree) {
