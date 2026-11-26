@@ -58,20 +58,6 @@ Scope {
                 smooth: false
                 cache: false
             }
-            ShaderEffect {
-                property var source: ShaderEffectSource {
-                    sourceItem: wallpaper
-                    hideSource: true
-                    smooth: false
-                    textureSize: Qt.size(640, 360)
-                }
-                property size size: Qt.size(640, 360)
-                property color ink: Theme.fg
-                property color paper: Theme.bg
-                property color signal: Theme.signal
-                anchors.fill: wallpaper
-                fragmentShader: Qt.resolvedUrl("Dither.frag.qsb")
-            }
             Small {
                 anchors {
                     right: parent.right

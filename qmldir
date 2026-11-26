@@ -16,4 +16,6 @@ Plate 1.0 Plate.qml
 Ask 1.0 Ask.qml
 TrayMenu 1.0 TrayMenu.qml
 KeySheet 1.0 KeySheet.qml
+Session 1.0 Session.qml
+SideMenu 1.0 SideMenu.qml
 Lock 1.0 Lock.qml

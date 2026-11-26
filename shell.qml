@@ -26,5 +26,7 @@ ShellRoot {
     Ask {}
     TrayMenu {}
     KeySheet {}
+    Session {}
+    SideMenu {}
     Lock {}
 }

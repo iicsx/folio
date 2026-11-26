@@ -6,6 +6,7 @@ import Quickshell.Widgets
 import QtQuick.Effects
 import Quickshell.Services.Pipewire
 import Quickshell.Services.SystemTray
+import Quickshell.Services.UPower
 import "RailLogic.js" as RailLogic
 import "Logic.js" as Logic
 
@@ -19,6 +20,8 @@ PanelWindow {
     readonly property var audio: Pipewire.defaultAudioSink?.audio ?? null
     property string tip: ""
     property real tipX: 0
+    property real tipY: 0
+    property bool trayOpen: false
     anchors {
         left: true
         right: true
@@ -74,11 +77,11 @@ PanelWindow {
                     id: label
                     spacing: 6 * line.u
                     Text {
-                        text: desk.modelData
+                        text: desk.modelData === "special:special" ? "s:s" : desk.modelData
                         color: name.color
                         font {
                             family: Theme.mono
-                            pixelSize: 11
+                            pixelSize: Theme.small(screen)
                         }
                     }
                     Small {
@@ -194,71 +197,32 @@ PanelWindow {
             }
         }
         Rectangle {
+            id: trayButton
             visible: SystemTray.items.values.length > 0
             anchors.verticalCenter: parent.verticalCenter
-            width: icons.width + 20 * line.u
-            height: 38 * line.u
+            width: 38 * line.u
+            height: width
             color: "transparent"
-            border {
-                width: 1
-                color: Theme.faint
+            border.width: 0
+            Text {
+                anchors.fill: parent
+                text: line.trayOpen ? "" : ""
+                color: Theme.fg
+                font.pixelSize: 22 * line.u
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
             }
-            Row {
-                id: icons
-                anchors.centerIn: parent
-                spacing: 6 * line.u
-                Repeater {
-                    model: SystemTray.items
-                    Item {
-                        id: tray
-                        required property var modelData
-                        readonly property bool open: ShellState.menuItem === modelData
-                        width: 30 * line.u
-                        height: 30 * line.u
-                        IconImage {
-                            id: picture
-                            anchors.centerIn: parent
-                            implicitSize: 22 * line.u
-                            source: tray.modelData.icon
-                            visible: false
-                        }
-                        MultiEffect {
-                            anchors.fill: picture
-                            source: picture
-                            saturation: over.containsMouse || tray.open ? 0 : -1
-                            opacity: over.containsMouse || tray.open ? 1 : 0.8
-                        }
-                        Rectangle {
-                            visible: tray.open
-                            anchors.bottom: parent.bottom
-                            anchors.bottomMargin: -1
-                            width: parent.width
-                            height: 1
-                            color: Theme.fg
-                        }
-                        MouseArea {
-                            id: over
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-                            cursorShape: Qt.PointingHandCursor
-                            onEntered: line.tip = RailLogic.trayTip(tray.modelData), line.tipX = tray.mapToItem(null, tray.width / 2, 0).x
-                            onExited: line.tip = ""
-                            onClicked: event => {
-                                line.tip = "";
-                                if (event.button === Qt.MiddleButton) {
-                                    tray.modelData.secondaryActivate();
-                                } else if (event.button === Qt.LeftButton && !tray.modelData.onlyMenu) {
-                                    tray.modelData.activate();
-                                } else if (tray.modelData.hasMenu) {
-                                    ShellState.openMenu(tray.modelData, line.screen, tray.mapToItem(null, tray.width, 0).x);
-                                }
-                            }
-                            onWheel: event => tray.modelData.scroll(event.angleDelta.y, false)
-                        }
-                    }
-                }
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: line.trayOpen = !line.trayOpen
             }
+        }
+        Small {
+            anchors.verticalCenter: parent.verticalCenter
+            screen: line.screen
+            visible: UPower.displayDevice.isPresent
+            text: Math.round(UPower.displayDevice.percentage * 100) + "%"
         }
         Small {
             anchors.verticalCenter: parent.verticalCenter
@@ -286,10 +250,103 @@ PanelWindow {
         }
     }
 
+    PanelWindow {
+        id: trayPopup
+        screen: line.screen
+        anchors {
+            left: true
+            right: true
+            top: true
+            bottom: true
+        }
+        WlrLayershell.namespace: "folio-tray-overlay"
+        WlrLayershell.layer: WlrLayer.Overlay
+        readonly property real contentWidth: Math.min(6, SystemTray.items.values.length) * 38 * line.u + 20 * line.u
+        readonly property real contentHeight: Math.ceil(SystemTray.items.values.length / 6) * 38 * line.u + 20 * line.u
+        readonly property real contentX: Math.round(Math.max(8, Math.min(screen.width - contentWidth - 8, line.width - 36 * line.u - status.width + trayButton.x + trayButton.width - contentWidth)))
+        visible: line.trayOpen && SystemTray.items.values.length > 0 && ShellState.menuItem === null
+        color: "transparent"
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+            onClicked: line.trayOpen = false
+        }
+        Rectangle {
+            x: trayPopup.contentX
+            width: trayPopup.contentWidth
+            height: trayPopup.contentHeight
+            color: Theme.bg
+            border.width: 1
+            border.color: Theme.faint
+            Grid {
+                id: trayGrid
+                anchors.centerIn: parent
+                columns: 6
+                spacing: 6 * line.u
+                Repeater {
+                    model: SystemTray.items
+                    Item {
+                        id: tray
+                        required property var modelData
+                        readonly property bool open: ShellState.menuItem === modelData
+                        width: 32 * line.u
+                        height: 32 * line.u
+                        IconImage {
+                            id: picture
+                            anchors.centerIn: parent
+                            implicitSize: 22 * line.u
+                            source: tray.modelData.icon
+                            visible: false
+                        }
+                        MultiEffect {
+                            anchors.fill: picture
+                            source: picture
+                            saturation: over.containsMouse || tray.open ? 0 : -1
+                            opacity: over.containsMouse || tray.open ? 1 : 0.8
+                        }
+                        Rectangle {
+                            visible: tray.open
+                            anchors.bottom: parent.bottom
+                            anchors.bottomMargin: -1
+                            width: parent.width
+                            height: 1
+                            color: Theme.fg
+                        }
+                        MouseArea {
+                            id: over
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                            cursorShape: Qt.PointingHandCursor
+                            onEntered: {
+                                line.tip = RailLogic.trayTip(tray.modelData);
+                                line.tipX = trayPopup.contentX + (trayPopup.contentWidth - trayGrid.width) / 2 + tray.mapToItem(trayGrid, tray.width / 2, 0).x;
+                                line.tipY = trayPopup.contentHeight;
+                            }
+                            onExited: line.tip = ""
+                            onClicked: event => {
+                                line.tip = "";
+                                line.trayOpen = false;
+                                if (event.button === Qt.MiddleButton) {
+                                    tray.modelData.secondaryActivate();
+                                } else if (event.button === Qt.LeftButton && !tray.modelData.onlyMenu) {
+                                    tray.modelData.activate();
+                                } else if (tray.modelData.hasMenu) {
+                                    ShellState.openMenu(tray.modelData, line.screen, tray.mapToItem(line, tray.width, 0).x);
+                                }
+                            }
+                            onWheel: event => tray.modelData.scroll(event.angleDelta.y, false)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     PopupWindow {
         anchor.window: line
         anchor.rect.x: Math.round(Math.max(8, Math.min(line.width - implicitWidth - 8, line.tipX - implicitWidth / 2)))
-        anchor.rect.y: line.height
+        anchor.rect.y: line.height + line.tipY
         implicitWidth: Math.ceil(name.implicitWidth + 28 * line.u)
         implicitHeight: Math.ceil(name.implicitHeight + 18 * line.u)
         visible: line.tip.length > 0 && ShellState.menuItem === null

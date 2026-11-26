@@ -20,7 +20,7 @@ QtObject {
         return screen ? Math.min(1, screen.height / 1440) : 1;
     }
     function small(screen): int {
-        return !screen || screen.height >= 1300 ? 22 : 11;
+        return !screen || screen.height >= 1300 ? 30 : 15;
     }
     property FileView palette: FileView {
         path: root.configHome + "/quickshell/folio/colors.json"

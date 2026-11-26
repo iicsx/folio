@@ -5,7 +5,14 @@ function workspaceNames(workspaces, output, occupied) {
         return workspace.monitor && workspace.monitor.name === output
             && (workspace.active || occupied.indexOf(workspace.name) !== -1);
     }).map(function(workspace) { return workspace.name; }).sort(function(a, b) {
-        return a.localeCompare(b, undefined, { numeric: true });
+        var left = String(a), right = String(b);
+        var leftNumber = /^\d+$/.test(left) ? Number(left) : NaN;
+        var rightNumber = /^\d+$/.test(right) ? Number(right) : NaN;
+        if (Number.isFinite(leftNumber) && Number.isFinite(rightNumber))
+            return leftNumber - rightNumber;
+        if (Number.isFinite(leftNumber)) return -1;
+        if (Number.isFinite(rightNumber)) return 1;
+        return left.localeCompare(right);
     });
 }
 

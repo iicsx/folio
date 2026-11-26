@@ -10,6 +10,8 @@ QtObject {
     property var screen: null
     property bool locked: false
     property bool keys: false
+    property bool sessionManager: false
+    property bool sideMenuOpen: false
     property var menuItem: null
     property var menuScreen: null
     property real menuX: 0
@@ -90,6 +92,25 @@ QtObject {
             root.asking = false;
             root.menuItem = null;
             root.keys = !root.keys;
+        }
+        function session(): void {
+            root.asking = false;
+            root.keys = false;
+            root.menuItem = null;
+            root.sessionManager = true;
+        }
+        function brightnessUp(): void {
+            root.sideMenuOpen = true;
+            Quickshell.execDetached(["brightnessctl", "set", "+5%"]);
+        }
+        function brightnessDown(step: string): void {
+            root.sideMenuOpen = true;
+            const amount = String(step || "5%");
+            if (!/^[0-9]+%$/.test(amount)) {
+                console.warn("Folio brightness: expected a percentage such as 5%");
+                return;
+            }
+            Quickshell.execDetached(["brightnessctl", "set", amount + "-"]);
         }
     }
 }
