@@ -2,7 +2,8 @@
 
 function workspaceNames(workspaces, output, occupied) {
     return workspaces.filter(function(workspace) {
-        return workspace.monitor && workspace.monitor.name === output
+        return workspace.name !== "special:special"
+            && workspace.monitor && workspace.monitor.name === output
             && (workspace.active || occupied.indexOf(workspace.name) !== -1);
     }).map(function(workspace) { return workspace.name; }).sort(function(a, b) {
         var left = String(a), right = String(b);
