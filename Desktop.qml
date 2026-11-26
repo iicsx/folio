@@ -119,8 +119,8 @@ QtObject {
         running: true
     }
     property Process query: Process {
-        command: ["sh", "-c", "printf '{\"clients\":%s,\"workspaces\":%s,\"monitors\":%s}' " +
-            "\"$(hyprctl -j clients)\" \"$(hyprctl -j workspaces)\" \"$(hyprctl -j monitors)\""]
+        command: ["sh", "-c", "printf '{\"clients\":%s,\"workspaces\":%s,\"monitors\":%s,\"activewindow\":%s}' " +
+            "\"$(hyprctl -j clients)\" \"$(hyprctl -j workspaces)\" \"$(hyprctl -j monitors)\" \"$(hyprctl -j activewindow)\""]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {

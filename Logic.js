@@ -4,11 +4,12 @@ function windows(state) {
     if (Array.isArray(state.clients)) {
         var workspaces = {};
         (state.workspaces || []).forEach(function(w) { workspaces[w.id] = w.name; });
+        var focusedAddress = state.activewindow && state.activewindow.address;
         return state.clients.map(function(c) {
             return { id: c.address, app: String(c.class || c.initialClass || ""),
                 title: String(c.title || c.initialTitle || ""),
                 workspace: workspaces[c.workspace.id] || c.workspace.name || String(c.workspace.id),
-                focused: !!c.focused, urgent: false };
+                focused: !!focusedAddress && c.address === focusedAddress, urgent: false };
         });
     }
     var found = [];
