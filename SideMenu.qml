@@ -107,7 +107,7 @@ Scope {
             anchors.fill: parent
             color: Theme.bg
             border.width: 1
-            border.color: Theme.faint
+            border.color: Theme.fg
             MouseArea {
                 anchors.fill: parent
                 hoverEnabled: true
