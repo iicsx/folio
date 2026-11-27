@@ -201,9 +201,12 @@ PanelWindow {
                 anchors.fill: parent
                 anchors.margins: 7 * side.u
                 source: line.trayOpen ? Qt.resolvedUrl("icons/ChevronDown.svg") : Qt.resolvedUrl("icons/ChevronUp.svg")
+                opacity: trayHover.containsMouse ? 1 : 0.55
             }
             MouseArea {
+                id: trayHover
                 anchors.fill: parent
+                hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: line.trayOpen = !line.trayOpen
             }
