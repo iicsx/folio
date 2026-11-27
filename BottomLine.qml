@@ -81,10 +81,14 @@ PanelWindow {
             label: Theme.who.latitude ? Theme.who.latitude + "   " + Theme.who.longitude : ""
         }
         Bracketed {
+            id: time
             screen: line.screen
-            lit: false
-            visible: text.length > 0
-            label: Theme.who.place || ""
+            link: true
+            label: Qt.formatDateTime(clock.date, "HH:mm:ss")
+            onPressed: {
+                line.month = new Date();
+                line.calendar = !line.calendar;
+            }
         }
         Bracketed {
             screen: line.screen
@@ -94,14 +98,10 @@ PanelWindow {
             onPressed: time.pressed(null)
         }
         Bracketed {
-            id: time
             screen: line.screen
-            link: true
-            label: Qt.formatDateTime(clock.date, "HH:mm:ss")
-            onPressed: {
-                line.month = new Date();
-                line.calendar = !line.calendar;
-            }
+            lit: false
+            visible: text.length > 0
+            label: Theme.who.place || ""
         }
     }
 
