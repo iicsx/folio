@@ -74,30 +74,30 @@ PanelWindow {
         x: 36 * line.u
         anchors.verticalCenter: parent.verticalCenter
         spacing: 38 * line.u
-        Small {
+        Bracketed {
             screen: line.screen
             lit: false
             visible: text.length > 0
-            text: Theme.who.latitude ? Theme.who.latitude + "   " + Theme.who.longitude : ""
+            label: Theme.who.latitude ? Theme.who.latitude + "   " + Theme.who.longitude : ""
         }
-        Small {
+        Bracketed {
             screen: line.screen
             lit: false
             visible: text.length > 0
-            text: Theme.who.place || ""
+            label: Theme.who.place || ""
         }
-        Small {
+        Bracketed {
             screen: line.screen
             lit: false
             link: true
-            text: Qt.locale("C").toString(clock.date, "ddd d MMM")
+            label: Qt.locale("C").toString(clock.date, "ddd d MMM")
             onPressed: time.pressed(null)
         }
-        Small {
+        Bracketed {
             id: time
             screen: line.screen
             link: true
-            text: Qt.formatDateTime(clock.date, "HH:mm:ss")
+            label: Qt.formatDateTime(clock.date, "HH:mm:ss")
             onPressed: {
                 line.month = new Date();
                 line.calendar = !line.calendar;
@@ -138,24 +138,24 @@ PanelWindow {
         HoverHandler {
             id: noteHover
         }
-        Small {
+        Bracketed {
             screen: line.screen
             color: Theme.signal
-            text: "↳"
+            label: "↳"
         }
-        Small {
+        Bracketed {
             screen: line.screen
             width: Math.min(implicitWidth, line.width * 0.5)
             elide: Text.ElideRight
-            text: line.note ? (line.note.appName || "notice") + ": " + line.note.summary + (line.note.body ? " — " + line.note.body.replace(/\s+/g, " ") : "") : ""
+            label: line.note ? (line.note.appName || "notice") + ": " + line.note.summary + (line.note.body ? " — " + line.note.body.replace(/\s+/g, " ") : "") : ""
         }
         Repeater {
             model: line.note ? line.note.actions : []
-            Small {
+            Bracketed {
                 required property var modelData
                 screen: line.screen
                 link: true
-                text: modelData.text
+                label: modelData.text
                 onPressed: {
                     modelData.invoke();
                     if (line.note && !line.note.resident)
@@ -163,11 +163,11 @@ PanelWindow {
                 }
             }
         }
-        Small {
+        Bracketed {
             screen: line.screen
             link: true
             lit: false
-            text: line.notes.length > 1 ? "later (+" + (line.notes.length - 1) + ")" : "later"
+            label: line.notes.length > 1 ? "later (+" + (line.notes.length - 1) + ")" : "later"
             onPressed: line.note.dismiss()
         }
     }
@@ -186,21 +186,21 @@ PanelWindow {
             verticalCenter: parent.verticalCenter
         }
         spacing: 38 * line.u
-        Small {
+        Bracketed {
             screen: line.screen
             visible: Notices.history.length > 0
             link: true
             lit: Notices.missed > 0
-            text: Notices.missed > 0 ? Notices.missed + " missed" : "earlier"
+            label: Notices.missed > 0 ? Notices.missed + " missed" : "earlier"
             onPressed: line.earlier = !line.earlier
         }
         Row {
             spacing: 12 * line.u
-            Small {
+            Bracketed {
                 screen: line.screen
                 link: true
                 lit: Notices.quiet
-                text: "quiet"
+                label: "quiet"
                 onPressed: Notices.quiet = !Notices.quiet
             }
             Rectangle {

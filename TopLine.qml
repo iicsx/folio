@@ -42,18 +42,18 @@ PanelWindow {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 14 * line.u
         readonly property var words: line.lit ? Logic.inFocus(line.lit.app, line.lit.title) : ["", ""]
-        Small {
+        Bracketed {
             screen: line.screen
             visible: text.length > 0
-            text: who.words[0]
+            label: who.words[0]
         }
-        Small {
+        Bracketed {
             screen: line.screen
             lit: false
             visible: text.length > 0
             width: Math.min(implicitWidth, line.width * 0.14)
             elide: Text.ElideRight
-            text: who.words[1]
+            label: who.words[1]
         }
     }
 
@@ -76,19 +76,12 @@ PanelWindow {
                 Row {
                     id: label
                     spacing: 6 * line.u
-                    Text {
-                        text: desk.modelData === "special:special" ? "s:s" : desk.modelData
-                        color: name.color
-                        font {
-                            family: Theme.mono
-                            pixelSize: Theme.small(screen)
-                        }
-                    }
-                    Small {
+                    Bracketed {
                         id: name
                         screen: line.screen
                         lit: desk.current || !!desk.entry?.urgent
-                        text: Logic.deskName(Desktop.windows, desk.modelData)
+                        outsidePrefix: desk.modelData === "special:special" ? "" : desk.modelData.replace(/[0-9]/g, d => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(d)]) + " "
+                        label: (desk.modelData === "special:special" ? "s:s " : "") + Logic.deskName(Desktop.windows, desk.modelData)
                     }
                     Rectangle {
                         visible: !!desk.entry?.urgent
@@ -161,12 +154,12 @@ PanelWindow {
             visible: line.player !== null
             anchors.verticalCenter: parent.verticalCenter
             spacing: 10 * line.u
-            Small {
+            Bracketed {
                 id: playWord
                 anchors.verticalCenter: parent.verticalCenter
                 screen: line.screen
                 lit: false
-                text: line.player?.isPlaying ? "playing" : "paused"
+                label: line.player?.isPlaying ? "playing" : "paused"
             }
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
@@ -179,13 +172,13 @@ PanelWindow {
                     color: Theme.fg
                 }
             }
-            Small {
+            Bracketed {
                 anchors.baseline: playWord.baseline
                 screen: line.screen
                 link: true
                 width: Math.min(implicitWidth, 300 * line.u)
                 elide: Text.ElideRight
-                text: line.player?.trackTitle || line.player?.identity || ""
+                label: line.player?.trackTitle || line.player?.identity || ""
                 onPressed: event => {
                     if (event.button === Qt.RightButton)
                         line.player.next();
@@ -215,18 +208,18 @@ PanelWindow {
                 onClicked: line.trayOpen = !line.trayOpen
             }
         }
-        Small {
+        Bracketed {
             anchors.verticalCenter: parent.verticalCenter
             screen: line.screen
             visible: UPower.displayDevice.isPresent
-            text: Math.round(UPower.displayDevice.percentage * 100) + "%"
+            label: Math.round(UPower.displayDevice.percentage * 100) + "%"
         }
-        Small {
+        Bracketed {
             anchors.verticalCenter: parent.verticalCenter
             screen: line.screen
             link: true
             lit: !line.audio?.muted
-            text: line.audio ? (line.audio.muted ? "muted" : "vol " + Math.round(line.audio.volume * 100)) : "vol —"
+            label: line.audio ? (line.audio.muted ? "muted" : "vol " + Math.round(line.audio.volume * 100)) : "vol —"
             onPressed: event => {
                 if (event.button === Qt.RightButton)
                     Quickshell.execDetached(["pavucontrol"]);
@@ -356,11 +349,11 @@ PanelWindow {
                 color: Theme.faint
             }
         }
-        Small {
+        Bracketed {
             id: name
             anchors.centerIn: parent
             screen: line.screen
-            text: line.tip
+            label: line.tip
         }
     }
 }
