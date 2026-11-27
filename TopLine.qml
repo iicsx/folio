@@ -204,13 +204,10 @@ PanelWindow {
             height: width
             color: "transparent"
             border.width: 0
-            Text {
+            IconImage {
                 anchors.fill: parent
-                text: line.trayOpen ? "" : ""
-                color: Theme.fg
-                font.pixelSize: 22 * line.u
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
+                anchors.margins: 7 * side.u
+                source: line.trayOpen ? Qt.resolvedUrl("icons/ChevronDown.svg") : Qt.resolvedUrl("icons/ChevronUp.svg")
             }
             MouseArea {
                 anchors.fill: parent
