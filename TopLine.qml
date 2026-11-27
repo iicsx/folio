@@ -15,7 +15,7 @@ PanelWindow {
     readonly property real u: Theme.unit(screen)
     readonly property string here: Desktop.showing[screen.name] ?? ""
     readonly property var desks: RailLogic.workspaceNames(Desktop.workspaces, screen.name, Desktop.occupied)
-    readonly property var lit: Desktop.windows.find(w => w.focused && w.workspace === line.here) ?? null
+    readonly property var lit: Desktop.windows.find(w => w.focused) ?? null
     readonly property var player: Media.player
     readonly property var audio: Pipewire.defaultAudioSink?.audio ?? null
     property string tip: ""
@@ -54,6 +54,11 @@ PanelWindow {
             width: Math.min(implicitWidth, line.width * 0.14)
             elide: Text.ElideRight
             label: who.words[1]
+        }
+        Bracketed {
+            screen: line.screen
+            visible: !line.lit
+            label: "null"
         }
     }
 
@@ -270,7 +275,7 @@ PanelWindow {
             height: trayPopup.contentHeight
             color: Theme.bg
             border.width: 1
-            border.color: Theme.faint
+            border.color: Theme.fg
             Grid {
                 id: trayGrid
                 anchors.centerIn: parent
