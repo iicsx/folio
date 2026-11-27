@@ -44,7 +44,7 @@ Scope {
         WlSessionLockSurface {
             id: surface
             readonly property real u: Theme.unit(screen)
-            color: Theme.bg
+            color: "#100C10"
             SystemClock {
                 id: clock
                 precision: SystemClock.Seconds

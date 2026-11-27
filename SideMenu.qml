@@ -154,12 +154,11 @@ Scope {
                         IconImage {
                             anchors.fill: parent
                             anchors.margins: 7 * side.u
-                            source: Quickshell.hasThemeIcon("display-brightness-symbolic") ? Quickshell.iconPath("display-brightness-symbolic") : ""
-                            visible: source.toString().length > 0
+                            source: Qt.resolvedUrl("icons/Brightness.svg")
                         }
                         Text {
                             anchors.fill: parent
-                            visible: !Quickshell.hasThemeIcon("display-brightness-symbolic")
+                            visible: false
                             text: "☼"
                             color: Theme.fg
                             font.pixelSize: 28 * side.u
@@ -193,6 +192,29 @@ Scope {
                     handle: Item {
                         implicitWidth: 38 * side.u
                         implicitHeight: 38 * side.u
+                        MouseArea {
+                            anchors.fill: parent
+                            acceptedButtons: Qt.LeftButton
+                            property real pressY: 0
+                            property bool dragged: false
+                            onPressed: mouse => {
+                                pressY = mouse.y;
+                                dragged = false;
+                            }
+                            onPositionChanged: mouse => {
+                                if (!pressed) return;
+                                if (Math.abs(mouse.y - pressY) > 4 * side.u)
+                                    dragged = true;
+                                if (dragged && side.audio) {
+                                    side.audio.muted = false;
+                                    const point = mapToItem(volumeSlider, mouse.x, mouse.y);
+                                    const range = volumeSlider.availableHeight - height;
+                                    side.audio.volume = Math.max(0, Math.min(1,
+                                        1 - (point.y - volumeSlider.topPadding - height / 2) / range));
+                                }
+                            }
+                            onReleased: if (!dragged && side.audio) side.audio.muted = !side.audio.muted
+                        }
                         x: volumeSlider.leftPadding + (volumeSlider.availableWidth - width) / 2
                         y: volumeSlider.topPadding + volumeSlider.visualPosition * (volumeSlider.availableHeight - height)
                         Rectangle {
@@ -205,13 +227,12 @@ Scope {
                         IconImage {
                             anchors.fill: parent
                             anchors.margins: 7 * side.u
-                            source: Quickshell.hasThemeIcon("audio-volume-high-symbolic") ? Quickshell.iconPath("audio-volume-high-symbolic") : ""
-                            visible: source.toString().length > 0
+                            source: Qt.resolvedUrl(side.audio?.muted ? "icons/AudioMuted.svg" : "icons/Audio.svg")
                         }
                         Text {
                             anchors.fill: parent
-                            visible: !Quickshell.hasThemeIcon("audio-volume-high-symbolic")
-                            text: "◖))"
+                            visible: false
+                            text: ""
                             color: Theme.fg
                             font.pixelSize: 21 * side.u
                             horizontalAlignment: Text.AlignHCenter

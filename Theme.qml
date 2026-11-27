@@ -7,7 +7,7 @@ QtObject {
     id: root
     property var colors: ({})
     property var who: ({})
-    readonly property color bg: colors.bg || "#0d0d0e"
+    readonly property color bg: colors.bg || "#1b1b1b"
     readonly property color fg: colors.fg || "#e6e1d5"
     readonly property color dim: colors.dim || "#8b877d"
     readonly property color faint: colors.surface_alt || "#343330"
