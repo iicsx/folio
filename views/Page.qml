@@ -18,7 +18,7 @@ PanelWindow {
                 since: Desktop.waitingSince[desk]
             }))
     readonly property var player: Media.playing?.trackTitle ? Media.playing : null
-    readonly property string headline: Logic.headline(clock.date, Theme.who.city || "")
+    readonly property string headline: Logic.headline(clock.date, Theme.config.city || "")
     readonly property var facts: Logic.facts(clock.date, Desktop.windows, here, waiting, {
         playing: player ? {
             title: player.trackTitle,
@@ -81,7 +81,7 @@ PanelWindow {
         id: wind
         property real time: 0
         property real clock: 0
-        property real light: Logic.sky(page.pictured, Theme.who.latitude).light
+        property real light: Logic.sky(page.pictured, Theme.config.latitude).light
         property real gale: Media.playing ? 1 : 0
         property real reach: pointer.containsMouse ? 1 : 0
         property real stir: 0

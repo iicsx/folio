@@ -80,7 +80,7 @@ PanelWindow {
             screen: line.screen
             lit: false
             visible: text.length > 0
-            label: Theme.who.latitude ? Theme.who.latitude + "   " + Theme.who.longitude : ""
+            label: Theme.config.latitude ? Theme.config.latitude + "   " + Theme.config.longitude : ""
         }
         Bracketed {
             id: time
@@ -103,7 +103,7 @@ PanelWindow {
             screen: line.screen
             lit: false
             visible: text.length > 0
-            label: Theme.who.place || ""
+            label: Theme.config.place || ""
         }
     }
 
