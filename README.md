@@ -27,11 +27,10 @@ Place this directory at `~/.config/quickshell/folio` and start it with:
 quickshell -c folio
 ```
 
-Folio reads one Lua configuration file from `~/.config/folio/folio.lua` (or
-`$XDG_CONFIG_HOME/folio/folio.lua`). Start with [`folio.lua.example`](./folio.lua.example)
-and copy it to that location.
+## Configuration
 
-Configure Folio with `fl.config({ ... })`. An example configuration can be found below.
+Folio reads one Lua configuration file from `~/.config/folio/folio.lua` (or `$XDG_CONFIG_HOME/folio/folio.lua`). 
+An example configuration can be found below.
 
 ```lua
 fl.config({
