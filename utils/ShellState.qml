@@ -13,6 +13,7 @@ QtObject {
     property bool keys: false
     property bool sessionManager: false
     property bool sideMenuOpen: false
+    signal brightnessRefreshRequested()
     property var menuItem: null
     property var menuScreen: null
     property real menuX: 0
@@ -24,6 +25,17 @@ QtObject {
     }
     readonly property var views: ["orbit", "dial", "numeral", "plate", "words"]
     property string view: "orbit"
+    property Process brightnessProcess: Process {
+        command: ["brightnessctl", "set", "+5%"]
+        running: false
+        onExited: root.brightnessRefreshRequested()
+    }
+    function setBrightnessCommand(args: var): void {
+        if (brightnessProcess.running)
+            return;
+        brightnessProcess.command = args;
+        brightnessProcess.running = true;
+    }
     function show(name: string): void {
         let at = views.indexOf(view);
         if (name === "next")
@@ -102,7 +114,7 @@ QtObject {
         }
         function brightnessUp(): void {
             root.sideMenuOpen = true;
-            Quickshell.execDetached(["brightnessctl", "set", "+5%"]);
+            root.setBrightnessCommand(["brightnessctl", "set", "+5%"]);
         }
         function brightnessDown(step: string): void {
             root.sideMenuOpen = true;
@@ -111,7 +123,7 @@ QtObject {
                 console.warn("Folio brightness: expected a percentage such as 5%");
                 return;
             }
-            Quickshell.execDetached(["brightnessctl", "set", amount + "-"]);
+            root.setBrightnessCommand(["brightnessctl", "set", amount + "-"]);
         }
     }
 }

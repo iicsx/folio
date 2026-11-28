@@ -15,6 +15,7 @@ Scope {
     readonly property var audio: Pipewire.defaultAudioSink?.audio ?? null
     property int brightness: 0
     property bool brightnessKnown: false
+    property var pendingBrightnessCommand: null
 
     function showForActivity(): void {
         ShellState.sideMenuOpen = true;
@@ -22,8 +23,22 @@ Scope {
     }
     function setBrightness(value: real): void {
         const percent = Math.max(1, Math.min(100, Math.round(value)));
-        Quickshell.execDetached(["brightnessctl", "set", percent + "%"]);
+        pendingBrightnessCommand = ["brightnessctl", "set", percent + "%"];
+        startBrightnessCommand();
         showForActivity();
+    }
+
+    function startBrightnessCommand(): void {
+        if (setBrightnessProcess.running || pendingBrightnessCommand === null)
+            return;
+        setBrightnessProcess.command = pendingBrightnessCommand;
+        pendingBrightnessCommand = null;
+        setBrightnessProcess.running = true;
+    }
+
+    function refreshBrightness(): void {
+        if (!readBrightness.running)
+            readBrightness.running = true;
     }
     PwObjectTracker {
         objects: Pipewire.defaultAudioSink ? [Pipewire.defaultAudioSink] : []
@@ -46,12 +61,20 @@ Scope {
         interval: 900
         onTriggered: ShellState.sideMenuOpen = false
     }
-    Timer {
-        id: pollTimer
-        interval: 700
-        running: true
-        repeat: true
-        onTriggered: if (!readBrightness.running) readBrightness.running = true
+    Process {
+        id: setBrightnessProcess
+        command: ["brightnessctl", "set", "50%"]
+        running: false
+        onExited: {
+            if (side.pendingBrightnessCommand !== null)
+                side.startBrightnessCommand();
+            else
+                side.refreshBrightness();
+        }
+    }
+    Connections {
+        target: ShellState
+        function onBrightnessRefreshRequested(): void { side.refreshBrightness(); }
     }
     Process {
         id: readBrightness
