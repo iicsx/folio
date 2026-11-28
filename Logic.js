@@ -1,58 +1,23 @@
 .pragma library
 
 function windows(state) {
-    if (Array.isArray(state.clients)) {
-        var workspaces = {};
-        (state.workspaces || []).forEach(function(w) { workspaces[w.id] = w.name; });
-        var focusedAddress = state.activewindow && state.activewindow.address;
-        return state.clients.map(function(c) {
-            return { id: c.address, app: String(c.class || c.initialClass || ""),
-                title: String(c.title || c.initialTitle || ""),
-                workspace: workspaces[c.workspace.id] || c.workspace.name || String(c.workspace.id),
-                focused: !!focusedAddress && c.address === focusedAddress, urgent: false };
-        });
-    }
-    var found = [];
-    function visit(node, workspace) {
-        if (node.type === "workspace") {
-            if (node.name === "__i3_scratch") return;
-            workspace = node.name;
-        }
-        var children = (node.nodes || []).concat(node.floating_nodes || []);
-        if ((node.app_id || node.window) && children.length === 0 && workspace !== null) {
-            found.push({
-                id: node.id,
-                app: String(node.app_id || (node.window_properties || {}).class || ""),
-                title: String(node.name || ""),
-                workspace: workspace,
-                focused: !!node.focused,
-                urgent: !!node.urgent
-            });
-            return;
-        }
-        var order = node.focus || [];
-        children.slice().sort(function(a, b) {
-            var x = order.indexOf(a.id), y = order.indexOf(b.id);
-            return (x === -1 ? 1e9 : x) - (y === -1 ? 1e9 : y);
-        }).forEach(function(child) { visit(child, workspace); });
-    }
-    visit(tree, null);
-    return found;
+    var workspaces = {};
+    (state.workspaces || []).forEach(function(w) { workspaces[w.id] = w.name; });
+    var focusedAddress = state.activewindow && state.activewindow.address;
+    return (state.clients || []).map(function(c) {
+        return { id: c.address, app: String(c.class || c.initialClass || ""),
+            title: String(c.title || c.initialTitle || ""),
+            workspace: workspaces[c.workspace.id] || c.workspace.name || String(c.workspace.id),
+            focused: !!focusedAddress && c.address === focusedAddress, urgent: false };
+    });
 }
 
 function showing(tree) {
-    if (Array.isArray(tree.monitors)) {
-        var active = {};
-        tree.monitors.forEach(function(m) { active[m.name] = String(m.activeWorkspace.name || m.activeWorkspace.id); });
-        return active;
-    }
-    var seen = {};
-
-    (tree.nodes || []).forEach(function(output) {
-        if (output.type === "output" && output.name !== "__i3" && output.current_workspace)
-            seen[output.name] = output.current_workspace;
+    var active = {};
+    (tree.monitors || []).forEach(function(m) {
+        active[m.name] = String(m.activeWorkspace.name || m.activeWorkspace.id);
     });
-    return seen;
+    return active;
 }
 
 function hyprWorkspaces(state) {
@@ -63,18 +28,6 @@ function hyprWorkspaces(state) {
             Object.keys(monitors).some(function(n) { return String(monitors[n].activeWorkspace.name || monitors[n].activeWorkspace.id) === String(w.name || w.id); }),
             monitor: { name: w.monitor || "" }, urgent: false };
     });
-}
-
-function frameUpdates(tree) {
-    var commands = [];
-    function visit(node) {
-        var children = (node.nodes || []).concat(node.floating_nodes || []);
-        if ((node.app_id || node.window) && children.length === 0 && node.border === "normal" && Number.isInteger(node.id))
-            commands.push("[con_id=" + node.id + "] border pixel 1");
-        children.forEach(visit);
-    }
-    visit(tree);
-    return commands;
 }
 
 var numbers = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
