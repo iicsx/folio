@@ -31,9 +31,28 @@ Folio reads one Lua configuration file from `~/.config/folio/folio.lua` (or
 `$XDG_CONFIG_HOME/folio/folio.lua`). Start with [`folio.lua.example`](./folio.lua.example)
 and copy it to that location.
 
-Configure Folio with `fl.config({ ... })`. Colors live under `colors`; personal
-values such as `city`, `place`, `latitude`, and `longitude` are top-level
-options. Calls can be repeated to extend or override settings, and nested
-tables merge. This leaves room for future APIs that accept arguments, such as
-an animation configuration function. Folio reloads the file when it changes.
-Lua config files are executable code, so only use a config you trust.
+Configure Folio with `fl.config({ ... })`. An example configuration can be found below.
+
+```lua
+fl.config({
+    colors = { 
+        accent = "#e6e1d5",
+        bg = "#1b1b1b",
+        bg_alt = "#0a0a0b",
+        blue = "#a39f95",
+        cyan = "#bdb8ac",
+        dim = "#8b877d",
+        fg = "#e6e1d5",
+        green = "#c9c4b8",
+        magenta = "#b7b2a6",
+        red = "#ff4a2b",
+        surface = "#1c1b1a",
+        surface_alt = "#343330",
+        yellow = "#d9d4c7",
+    },
+    city = "Frankfurt",
+    place = "Frankfurt",
+    latitude = 50.11,
+    longitude = 8.68,
+})
+  ```
