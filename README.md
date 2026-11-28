@@ -6,7 +6,7 @@ A Quickshell desktop shell for Wayland, designed for Hyprland. Folio provides a 
 
 ## Disclaimer
 
-The core of this shell was created by [seg6](https://github.com/seg6). This repos is a modification for hyprland and an extension of the base shell found in his [dotfiles](https://github.com/seg6/dotfiles) at the time of commit `[bdb4a58](https://github.com/seg6/dotfiles/commit/bdb4a581352a1ba993879a13ea00a39cf3bb8524)`
+The core of this shell was created by [seg6](https://github.com/seg6). This repos is a modification for hyprland and an extension of the base shell found in his [dotfiles](https://github.com/seg6/dotfiles) at the time of commit [bdb4a58](https://github.com/seg6/dotfiles/commit/bdb4a581352a1ba993879a13ea00a39cf3bb8524)
 
 ## Requirements
 
