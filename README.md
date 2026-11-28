@@ -27,6 +27,32 @@ Place this directory at `~/.config/quickshell/folio` and start it with:
 quickshell -c folio
 ```
 
+## Greetd login screen
+
+Folio includes a standalone Quickshell greeter at `greetd.qml`. It uses Quickshell's `Greetd` service for authentication and reuses the animated, ordered-dither artwork from the WORDS view. The greeter launches Hyprland automatically after successful authentication. Set `FOLIO_GREETD_USER` to prefill an account and open directly at the password prompt; built-in restart and shutdown actions are also available.
+
+Greetd does not provide a Wayland compositor, so run the greeter inside a kiosk compositor such as Cage. Install Cage and make the Folio files readable by the greeter account (a system-wide location avoids home-directory permission issues):
+
+```sh
+sudo install -d -m 755 /usr/local/share/folio
+sudo cp -a ~/.config/quickshell/folio/. /usr/local/share/folio/
+```
+
+Set `/etc/greetd/config.toml` to use Folio as greetd's default session:
+
+```toml
+[terminal]
+vt = 1
+
+[default_session]
+command = "cage -s -- quickshell -p /usr/local/share/folio/greetd.qml"
+user = "greeter"
+```
+
+The optional `FOLIO_GREETD_USER` environment variable can prefill the account and start authentication immediately, e.g. set the command to `env FOLIO_GREETD_USER=alice cage -s -- quickshell -p /usr/local/share/folio/greetd.qml`. The greeter uses Folio's default colors unless the greeter account has its own Folio config.
+
+Once Cage and the command work, disable your current display manager (if any) and enable greetd, for example `sudo systemctl disable --now gdm.service` followed by `sudo systemctl enable --now greetd.service` (replace `gdm.service` with your current manager). Keep a TTY or SSH route available while testing so you can recover from a greeter configuration error. If greetd is already your display manager, changing `[default_session]` and restarting `greetd.service` is enough.
+
 ## Configuration
 
 Folio reads one Lua configuration file from `~/.config/folio/folio.lua` (or `$XDG_CONFIG_HOME/folio/folio.lua`). 
