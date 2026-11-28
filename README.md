@@ -49,6 +49,10 @@ fl.config({
         surface_alt = "#343330",
         yellow = "#d9d4c7",
     },
+    battery = {
+      warning = 0.2,
+      critical = 0.1,
+    },
     city = "Frankfurt",
     place = "Frankfurt",
     latitude = 50.11,
