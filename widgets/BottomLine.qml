@@ -1,10 +1,12 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import "../utils"
+import "../views"
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Notifications
-import "RailLogic.js" as RailLogic
+import "../src/RailLogic.js" as RailLogic
 
 PanelWindow {
     id: line

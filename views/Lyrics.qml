@@ -1,9 +1,10 @@
 pragma Singleton
 
 import QtQuick
+import "../utils"
 import Quickshell
 import Quickshell.Io
-import "Logic.js" as Logic
+import "../src/Logic.js" as Logic
 
 Singleton {
     id: lyrics

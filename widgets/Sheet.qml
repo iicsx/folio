@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import "../utils"
 
 PopupWindow {
     id: sheet

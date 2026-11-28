@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import "../utils"
 import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
@@ -155,7 +156,7 @@ Scope {
                         IconImage {
                             anchors.fill: parent
                             anchors.margins: 7 * side.u
-                            source: Qt.resolvedUrl("icons/Brightness.svg")
+                            source: Qt.resolvedUrl("../icons/Brightness.svg")
                         }
                         Text {
                             anchors.fill: parent
@@ -228,7 +229,7 @@ Scope {
                         IconImage {
                             anchors.fill: parent
                             anchors.margins: 7 * side.u
-                            source: Qt.resolvedUrl(side.audio?.muted ? "icons/AudioMuted.svg" : "icons/Audio.svg")
+                            source: Qt.resolvedUrl(side.audio?.muted ? "../icons/AudioMuted.svg" : "../icons/Audio.svg")
                         }
                         Text {
                             anchors.fill: parent

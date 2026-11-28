@@ -1,7 +1,9 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import "../utils"
+import "../views"
 import Quickshell
-import "Logic.js" as Logic
+import "../src/Logic.js" as Logic
 
 Item {
     id: plate
@@ -45,7 +47,7 @@ Item {
         property color ink: Theme.fg
         property color paper: Theme.bg
         anchors.fill: parent
-        fragmentShader: Qt.resolvedUrl("Plate.frag.qsb")
+        fragmentShader: Qt.resolvedUrl("../shaders/Plate.frag.qsb")
         Timer {
             interval: 80
             running: plate.live && plate.visible

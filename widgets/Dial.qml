@@ -1,8 +1,10 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import "../utils"
+import "../views"
 import Quickshell
 import Quickshell.Io
-import "Logic.js" as Logic
+import "../src/Logic.js" as Logic
 
 Item {
     id: dial
@@ -154,7 +156,7 @@ Item {
         property color paper: Theme.bg
         property color signal: Theme.signal
         anchors.fill: parent
-        fragmentShader: Qt.resolvedUrl("Dither.frag.qsb")
+        fragmentShader: Qt.resolvedUrl("../shaders/Dither.frag.qsb")
     }
     Column {
         x: dial.centerX * dial.dot - width / 2

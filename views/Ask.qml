@@ -1,11 +1,12 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import "../utils"
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Pipewire
-import "Search.js" as Search
-import "Logic.js" as Logic
+import "../src/Search.js" as Search
+import "../src/Logic.js" as Logic
 
 PanelWindow {
     id: ask
@@ -206,7 +207,7 @@ PanelWindow {
         height: Math.round(width * 360 / 640)
         visible: GraphicsInfo.api !== GraphicsInfo.Software && ask.shown > 0
         opacity: 0.4 * ask.shown
-        fragmentShader: Qt.resolvedUrl("Picture.frag.qsb")
+        fragmentShader: Qt.resolvedUrl("../shaders/Picture.frag.qsb")
         Timer {
             interval: 80
             running: weather.visible

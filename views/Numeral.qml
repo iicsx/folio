@@ -1,7 +1,8 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import "../utils"
 import Quickshell
-import "Logic.js" as Logic
+import "../src/Logic.js" as Logic
 
 Item {
     id: numeral
@@ -48,7 +49,7 @@ Item {
         property color ink: Theme.fg
         property color paper: Theme.bg
         anchors.fill: parent
-        fragmentShader: Qt.resolvedUrl("Numeral.frag.qsb")
+        fragmentShader: Qt.resolvedUrl("../shaders/Numeral.frag.qsb")
         Behavior on reach {
             NumberAnimation {
                 duration: 500

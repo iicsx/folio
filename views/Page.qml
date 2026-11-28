@@ -1,9 +1,11 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import "../widgets"
+import "../utils"
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import "Logic.js" as Logic
+import "../src/Logic.js" as Logic
 
 PanelWindow {
     id: page
@@ -92,7 +94,7 @@ PanelWindow {
         anchors.fill: picture
         opacity: picture.opacity
         visible: GraphicsInfo.api !== GraphicsInfo.Software
-        fragmentShader: Qt.resolvedUrl("Picture.frag.qsb")
+        fragmentShader: Qt.resolvedUrl("../shaders/Picture.frag.qsb")
         Behavior on light {
             NumberAnimation {
                 duration: 4000

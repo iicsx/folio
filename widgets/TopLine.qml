@@ -1,5 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import "../utils"
+import "../views"
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
@@ -7,8 +9,8 @@ import QtQuick.Effects
 import Quickshell.Services.Pipewire
 import Quickshell.Services.SystemTray
 import Quickshell.Services.UPower
-import "RailLogic.js" as RailLogic
-import "Logic.js" as Logic
+import "../src/RailLogic.js" as RailLogic
+import "../src/Logic.js" as Logic
 
 PanelWindow {
     id: line
@@ -204,8 +206,8 @@ PanelWindow {
             border.width: 0
             IconImage {
                 anchors.fill: parent
-                anchors.margins: 7 * side.u
-                source: line.trayOpen ? Qt.resolvedUrl("icons/ChevronDown.svg") : Qt.resolvedUrl("icons/ChevronUp.svg")
+                anchors.margins: 7 * line.u
+                source: line.trayOpen ? Qt.resolvedUrl("../icons/ChevronDown.svg") : Qt.resolvedUrl("../icons/ChevronUp.svg")
                 opacity: trayHover.containsMouse ? 1 : 0.55
             }
             MouseArea {

@@ -2,7 +2,8 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import "Logic.js" as Logic
+import "../utils"
+import "../src/Logic.js" as Logic
 
 QtObject {
     id: desktop

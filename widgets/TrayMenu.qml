@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import "../utils"
 import Quickshell
 import Quickshell.Services.SystemTray
 import Quickshell.Wayland

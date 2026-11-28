@@ -1,5 +1,8 @@
 import QtQuick
 import Quickshell
+import "views"
+import "widgets"
+import "utils"
 
 ShellRoot {
     Variants {

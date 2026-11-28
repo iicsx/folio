@@ -1,0 +1,10 @@
+singleton Desktop 1.0 Desktop.qml
+singleton Notices 1.0 Notices.qml
+singleton Media 1.0 Media.qml
+singleton Lyrics 1.0 Lyrics.qml
+Page 1.0 Page.qml
+Orbit 1.0 Orbit.qml
+Numeral 1.0 Numeral.qml
+Ask 1.0 Ask.qml
+KeySheet 1.0 KeySheet.qml
+Lock 1.0 Lock.qml

@@ -1,9 +1,10 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import "../utils"
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Services.Pam
-import "Logic.js" as Logic
+import "../src/Logic.js" as Logic
 
 Scope {
     id: lock
