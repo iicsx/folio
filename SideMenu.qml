@@ -84,6 +84,7 @@ Scope {
                 ShellState.sideMenuOpen = true;
                 closeTimer.stop();
             }
+            onExited: closeTimer.restart()
         }
     }
 
