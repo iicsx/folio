@@ -80,7 +80,7 @@ PanelWindow {
             screen: line.screen
             lit: false
             visible: text.length > 0
-            label: Theme.config.latitude ? Theme.config.latitude + "   " + Theme.config.longitude : ""
+            label: Config.values.latitude ? Config.values.latitude + "   " + Config.values.longitude : ""
         }
         Bracketed {
             id: time
@@ -103,7 +103,7 @@ PanelWindow {
             screen: line.screen
             lit: false
             visible: text.length > 0
-            label: Theme.config.place || ""
+            label: Config.values.place || ""
         }
     }
 

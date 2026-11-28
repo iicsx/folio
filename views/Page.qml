@@ -18,7 +18,7 @@ PanelWindow {
                 since: Desktop.waitingSince[desk]
             }))
     readonly property var player: Media.playing?.trackTitle ? Media.playing : null
-    readonly property string headline: Logic.headline(clock.date, Theme.config.city || "")
+    readonly property string headline: Logic.headline(clock.date, Config.values.city || "")
     readonly property var facts: Logic.facts(clock.date, Desktop.windows, here, waiting, {
         playing: player ? {
             title: player.trackTitle,
@@ -53,7 +53,7 @@ PanelWindow {
         precision: SystemClock.Minutes
     }
     FileView {
-        path: Theme.configHome + "/quickshell/folio/page.png"
+        path: Config.configHome + "/quickshell/folio/page.png"
         watchChanges: true
         printErrors: false
         onFileChanged: page.stamp++
@@ -63,7 +63,7 @@ PanelWindow {
         anchors.bottom: parent.bottom
         width: parent.width
         height: Math.round(width * 360 / 640)
-        source: "file://" + Theme.configHome + "/quickshell/folio/page.png?" + page.stamp
+        source: "file://" + Config.configHome + "/quickshell/folio/page.png?" + page.stamp
         smooth: false
         cache: false
         fillMode: Image.Stretch
@@ -81,7 +81,7 @@ PanelWindow {
         id: wind
         property real time: 0
         property real clock: 0
-        property real light: Logic.sky(page.pictured, Theme.config.latitude).light
+        property real light: Logic.sky(page.pictured, Config.values.latitude).light
         property real gale: Media.playing ? 1 : 0
         property real reach: pointer.containsMouse ? 1 : 0
         property real stir: 0

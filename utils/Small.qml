@@ -8,6 +8,7 @@ Text {
     signal pressed(var event)
     signal wheeled(var event)
     color: lit ? Theme.fg : Theme.dim
+
     Behavior on color {
         ColorAnimation {
             duration: 140

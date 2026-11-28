@@ -55,7 +55,7 @@ Scope {
                 anchors.bottom: parent.bottom
                 width: parent.width
                 height: Math.round(width * 360 / 640)
-                source: "file://" + Theme.configHome + "/quickshell/folio/page.png"
+                source: "file://" + Config.configHome + "/quickshell/folio/page.png"
                 smooth: false
                 cache: false
             }

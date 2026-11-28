@@ -21,7 +21,7 @@ Item {
     property var kept: []
     readonly property var spans: back === 0 ? Desktop.spans : kept
     readonly property var stats: Logic.dayStats(spans)
-    readonly property var sky: Logic.sky(shown, Theme.config.latitude)
+    readonly property var sky: Logic.sky(shown, Config.values.latitude)
     readonly property var player: Media.player
     property real played: 0
     property var read: null

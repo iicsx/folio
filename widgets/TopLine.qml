@@ -221,11 +221,11 @@ PanelWindow {
         Bracketed {
             anchors.verticalCenter: parent.verticalCenter
             screen: line.screen
-            color: UPower.displayDevice.percentage <= (Theme.config.battery?.critical ?? 0.1)
-                ? Theme.red
-                : UPower.displayDevice.percentage <= (Theme.config.battery?.warning ?? 0.2)
-                    ? Theme.yellow
-                    : Theme.accent
+            color: Logic.batteryColor(
+                UPower.displayDevice.percentage,
+                UPower.displayDevice.state === UPowerDeviceState.Charging,
+                Config.values.battery,
+                Theme)
             visible: UPower.displayDevice.isPresent
             label: Math.round(UPower.displayDevice.percentage * 100) + "%"
         }

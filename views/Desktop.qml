@@ -14,7 +14,7 @@ QtObject {
     readonly property var occupied: Array.from(new Set(windows.map(w => w.workspace)))
     property var recent: ({})
     property FileView history: FileView {
-        path: Theme.stateHome + "/ws/state.json"
+        path: Config.stateHome + "/ws/state.json"
         watchChanges: true
         printErrors: false
         onFileChanged: reload()

@@ -124,6 +124,17 @@ function headline(now, place) {
     return "It is " + spokenTime(now) + " on a " + weekdays[now.getDay()] + (place ? " in " + place : "") + ".";
 }
 
+function batteryColor(percentage, charging, thresholds, theme) {
+    let { green, yellow, red, accent } = theme;
+
+    if (charging) return green;
+
+    thresholds = thresholds || {};
+    if (percentage <= (thresholds.critical ?? 0.1)) return red;
+    if (percentage <= (thresholds.warning ?? 0.2)) return yellow;
+    return accent;
+}
+
 function facts(now, all, here, waiting, more) {
     var rows = [];
     function capital(html) {
