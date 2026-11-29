@@ -227,7 +227,7 @@ PanelWindow {
                 Config.values.battery,
                 Theme)
             visible: UPower.displayDevice.isPresent
-            label: Math.round(UPower.displayDevice.percentage * 100) + "%"
+            label: (UPower.displayDevice.state === UPowerDeviceState.Charging ? "+ " : "bat ") + Math.round(UPower.displayDevice.percentage * 100) + "%"
         }
         Bracketed {
             anchors.verticalCenter: parent.verticalCenter
