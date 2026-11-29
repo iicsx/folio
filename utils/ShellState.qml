@@ -30,6 +30,31 @@ QtObject {
         running: false
         onExited: root.brightnessRefreshRequested()
     }
+    property Timer sleepInhibitorRelease: Timer {
+        interval: 1000
+        onTriggered: root.sleepInhibitor.running = false
+    }
+    property Process sleepInhibitor: Process {
+        command: ["systemd-inhibit", "--what=sleep", "--mode=delay", "--who=Folio", "--why=Activating the session lock before sleep", "--", "sleep", "infinity"]
+        running: true
+    }
+    property Process sleepMonitor: Process {
+        command: ["dbus-monitor", "--system", "type='signal',interface='org.freedesktop.login1.Manager',member='PrepareForSleep'"]
+        running: true
+        stdout: SplitParser {
+            splitMarker: "\n"
+            onRead: data => {
+                const line = data.trim();
+                if (line === "boolean true") {
+                    root.locked = true;
+                    root.sleepInhibitorRelease.restart();
+                } else if (line === "boolean false") {
+                    root.sleepInhibitorRelease.stop();
+                    root.sleepInhibitor.running = true;
+                }
+            }
+        }
+    }
     function setBrightnessCommand(args: var): void {
         if (brightnessProcess.running)
             return;

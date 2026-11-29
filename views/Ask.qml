@@ -30,6 +30,11 @@ PanelWindow {
         used: used
     }, new Date(), 7)
     readonly property var first: results[chosen] ?? null
+    Timer {
+        id: suspendTimer
+        interval: 500
+        onTriggered: Quickshell.execDetached(["systemctl", "suspend"])
+    }
     function run(result): void {
         if (!result)
             return;
@@ -84,7 +89,8 @@ PanelWindow {
                 ShellState.locked = true;
                 break;
             case "sleep":
-                Quickshell.execDetached(["systemctl", "suspend"]);
+                ShellState.locked = true;
+                suspendTimer.start();
                 break;
             case "quiet":
                 Notices.quiet = true;
