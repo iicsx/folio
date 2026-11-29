@@ -14,11 +14,13 @@ Window {
     readonly property bool primarySurface: true
     readonly property bool compact: width < 760 || height < 620
     readonly property string sessionName: "Hyprland"
-    readonly property var sessionCommand: ["start-hyprland"]
+    readonly property var sessionCommand: ["start-hyprland", "&>/dev/null"]
     property string username: Quickshell.env("FOLIO_GREETD_USER") || ""
     property string password: ""
     property string prompt: ""
     property bool echoResponse: false
+    property bool sessionStarting: false
+    property real handoffProgress: 0
     property string status: Greetd.available ? "Enter your account to begin." : "Greetd is not connected."
     property bool statusError: !Greetd.available
 
@@ -42,6 +44,19 @@ Window {
         statusError = false;
         Greetd.createSession(username.trim());
     }
+    function beginSessionTransition(): void {
+        if (sessionStarting)
+            return;
+        sessionStarting = true;
+        status = "Preparing your desktop…";
+        statusError = false;
+        handoffAnimation.restart();
+    }
+    function launchSession(): void {
+        status = "Opening " + sessionName + "…";
+        statusError = false;
+        Greetd.launch(sessionCommand);
+    }
     function submit(): void {
         if (!Greetd.available) {
             status = "Start Folio from greetd to sign in.";
@@ -61,9 +76,7 @@ Window {
             password = "";
             echoResponse = false;
         } else if (Greetd.state === GreetdState.ReadyToLaunch) {
-            status = "Opening " + sessionName + "…";
-            statusError = false;
-            Greetd.launch(sessionCommand);
+            beginSessionTransition();
         }
     }
     function runSystemAction(action: string): void {
@@ -88,7 +101,7 @@ Window {
         property real time: 0
         property real clock: 0
         property real light: 0.58
-        property real gale: Greetd.state === GreetdState.ReadyToLaunch ? 1 : 0
+        property real gale: surface.sessionStarting ? 1 : 0
         property real reach: cursorArea.containsMouse ? 1 : 0
         property real stir: 0
         property real pointerX: cursorArea.mouseX / Math.max(1, surface.width) * size.width
@@ -152,6 +165,9 @@ Window {
         width: Math.min(1100 * surface.u, parent.width - 48 * surface.u)
         height: Math.min(580 * surface.u, parent.height - 48 * surface.u)
         color: Qt.alpha(Theme.bg, 0.9)
+        opacity: 1 - surface.handoffProgress
+        scale: 1 - surface.handoffProgress * 0.035
+        enabled: !surface.sessionStarting
         border.width: 1
         border.color: Theme.faint
 
@@ -344,6 +360,52 @@ Window {
         }
     }
 
+    Rectangle {
+        id: handoffOverlay
+        anchors.fill: parent
+        z: 10
+        color: Theme.bg
+        opacity: surface.handoffProgress
+        visible: surface.sessionStarting
+
+        Column {
+            anchors.centerIn: parent
+            width: Math.min(parent.width * 0.6, 420 * surface.u)
+            spacing: 18 * surface.u
+            opacity: Math.min(1, surface.handoffProgress * 2)
+
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: "ENTERING SESSION"
+                color: Theme.fg
+                font { family: Theme.mono; pixelSize: 14 * surface.u; letterSpacing: 2 * surface.u }
+            }
+            Rectangle {
+                width: parent.width * surface.handoffProgress
+                height: 1 * surface.u
+                anchors.horizontalCenter: parent.horizontalCenter
+                color: Theme.fg
+            }
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: "Preparing " + surface.sessionName
+                color: Theme.dim
+                font { family: Theme.serif; pixelSize: 18 * surface.u; italic: true }
+            }
+        }
+
+        NumberAnimation {
+            id: handoffAnimation
+            target: surface
+            property: "handoffProgress"
+            from: 0
+            to: 1
+            duration: 1500
+            easing.type: Easing.InOutCubic
+            onFinished: surface.launchSession()
+        }
+    }
+
     Connections {
         target: Greetd
         enabled: surface.primarySurface
@@ -357,6 +419,9 @@ Window {
             }
         }
         function onAuthFailure(message) {
+            handoffAnimation.stop()
+            surface.sessionStarting = false
+            surface.handoffProgress = 0
             surface.password = ""
             surface.prompt = ""
             surface.status = message.length > 0 ? message : "That was not accepted. Try again."
@@ -366,11 +431,12 @@ Window {
         function onReadyToLaunch() {
             surface.password = ""
             surface.prompt = ""
-            surface.status = "Opening " + surface.sessionName + "…"
-            surface.statusError = false
-            Greetd.launch(surface.sessionCommand)
+            surface.beginSessionTransition()
         }
         function onError(message) {
+            handoffAnimation.stop()
+            surface.sessionStarting = false
+            surface.handoffProgress = 0
             surface.status = message
             surface.statusError = true
         }
