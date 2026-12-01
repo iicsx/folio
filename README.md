@@ -79,6 +79,9 @@ fl.config({
       warning = 0.2,
       critical = 0.1,
     },
+    tray = {
+        keep_open_on_menu = true -- false will close tray when right-clicking a tray icon to open its menu
+    },
     city = "Frankfurt",
     place = "Frankfurt",
     latitude = 50.11,

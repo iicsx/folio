@@ -331,9 +331,14 @@ PanelWindow {
                             onExited: line.tip = ""
                             onClicked: event => {
                                 line.tip = "";
-                                line.trayOpen = false;
+                                if (Config.values.tray && !Config.values.tray.keep_open_on_menu)
+                                  line.trayOpen = false;
+
                                 if (event.button === Qt.MiddleButton) {
                                     tray.modelData.secondaryActivate();
+                                } else if (event.button === Qt.RightButton) {
+                                    ShellState.menuItem = tray.modelData;
+                                    ShellState.menuX = line.tipX + tray.width;
                                 } else if (event.button === Qt.LeftButton && !tray.modelData.onlyMenu) {
                                     tray.modelData.activate();
                                 } else if (tray.modelData.hasMenu) {
