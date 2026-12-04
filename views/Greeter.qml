@@ -14,7 +14,7 @@ Window {
     readonly property bool primarySurface: true
     readonly property bool compact: width < 760 || height < 620
     readonly property string sessionName: "Hyprland"
-    readonly property var sessionCommand: ["sh", "-c", "exec start-hyprland >/dev/null 2>&1"]
+    readonly property var sessionCommand: ["sh", "-c", "/usr/bin/start-hyprland >/dev/null 2>&1"]
     property string username: Quickshell.env("FOLIO_GREETD_USER") || ""
     property string password: ""
     property string prompt: ""
