@@ -18,7 +18,6 @@ PanelWindow {
     readonly property string here: Desktop.showing[screen.name] ?? ""
     readonly property var desks: RailLogic.workspaceNames(Desktop.workspaces, screen.name, Desktop.occupied)
     readonly property var lit: Desktop.windows.find(w => w.focused) ?? null
-    readonly property var player: Media.player
     readonly property var audio: Pipewire.defaultAudioSink?.audio ?? null
     property string tip: ""
     property real tipX: 0
@@ -157,45 +156,6 @@ PanelWindow {
             verticalCenter: parent.verticalCenter
         }
         spacing: 26 * line.u
-        Row {
-            visible: line.player !== null
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 10 * line.u
-            Bracketed {
-                id: playWord
-                anchors.verticalCenter: parent.verticalCenter
-                screen: line.screen
-                lit: false
-                label: line.player?.isPlaying ? "playing" : "paused"
-            }
-            Rectangle {
-                anchors.verticalCenter: parent.verticalCenter
-                width: 10 * line.u
-                height: width
-                radius: width / 2
-                color: line.player?.isPlaying ? Theme.fg : "transparent"
-                border {
-                    width: 1
-                    color: Theme.fg
-                }
-            }
-            Bracketed {
-                anchors.baseline: playWord.baseline
-                screen: line.screen
-                link: true
-                width: Math.min(implicitWidth, 300 * line.u)
-                elide: Text.ElideRight
-                label: line.player?.trackTitle || line.player?.identity || ""
-                onPressed: event => {
-                    if (event.button === Qt.RightButton)
-                        line.player.next();
-                    else if (event.button === Qt.MiddleButton)
-                        line.player.previous();
-                    else
-                        line.player.togglePlaying();
-                }
-            }
-        }
         Rectangle {
             id: trayButton
             visible: SystemTray.items.values.length > 0

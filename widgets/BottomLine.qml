@@ -13,6 +13,7 @@ PanelWindow {
     readonly property real u: Theme.unit(screen)
     readonly property var notes: Notices.live.values
     readonly property var note: notes.length > 0 ? notes[notes.length - 1] : null
+    readonly property var player: Media.player
     property bool earlier: false
     property bool calendar: false
     Connections {
@@ -107,6 +108,46 @@ PanelWindow {
         }
     }
 
+    Row {
+        id: media
+        visible: line.player !== null
+        anchors.centerIn: parent
+        spacing: 10 * line.u
+        Bracketed {
+            id: playWord
+            anchors.verticalCenter: parent.verticalCenter
+            screen: line.screen
+            lit: false
+            label: line.player?.isPlaying ? "playing" : "paused"
+        }
+        Rectangle {
+            anchors.verticalCenter: parent.verticalCenter
+            width: 10 * line.u
+            height: width
+            radius: width / 2
+            color: line.player?.isPlaying ? Theme.fg : "transparent"
+            border {
+                width: 1
+                color: Theme.fg
+            }
+        }
+        Bracketed {
+            anchors.baseline: playWord.baseline
+            screen: line.screen
+            link: true
+            width: Math.min(implicitWidth, 300 * line.u)
+            elide: Text.ElideRight
+            label: line.player?.trackTitle || line.player?.identity || ""
+            onPressed: event => {
+                if (event.button === Qt.RightButton)
+                    line.player.next();
+                else if (event.button === Qt.MiddleButton)
+                    line.player.previous();
+                else
+                    line.player.togglePlaying();
+            }
+        }
+    }
     Row {
         id: arrived
         visible: line.note !== null
