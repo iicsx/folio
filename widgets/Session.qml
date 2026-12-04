@@ -45,7 +45,7 @@ PanelWindow {
             Quickshell.execDetached(["systemctl", "reboot"]);
             break;
         case "logout":
-            Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.exit"]);
+            Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.exit()"]);
             break;
         case "lock":
             ShellState.locked = true;
