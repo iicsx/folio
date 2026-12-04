@@ -51,13 +51,58 @@ Scope {
                 precision: SystemClock.Seconds
             }
             Image {
-                id: wallpaper
-                anchors.bottom: parent.bottom
-                width: parent.width
-                height: Math.round(width * 360 / 640)
-                source: "file://" + Config.configHome + "/quickshell/folio/page.png"
+                anchors.fill: parent
+                source: Qt.resolvedUrl("../page.png")
+                fillMode: Image.PreserveAspectCrop
                 smooth: false
-                cache: false
+                visible: GraphicsInfo.api === GraphicsInfo.Software
+            }
+            ShaderEffect {
+                id: weather
+                property real time: 0
+                property real clock: 0
+                property real light: 0.58
+                property real gale: 0
+                property real reach: cursorArea.containsMouse ? 1 : 0
+                property real stir: 0
+                property real pointerX: cursorArea.mouseX / Math.max(1, surface.width) * size.width
+                property real pointerY: cursorArea.mouseY / Math.max(1, surface.height) * size.height
+                property point pointer: Qt.point(pointerX, pointerY)
+                property size size: Qt.size(640, 360)
+                property color ink: Theme.fg
+                property color paper: Theme.bg
+                anchors.fill: parent
+                visible: GraphicsInfo.api !== GraphicsInfo.Software
+                fragmentShader: Qt.resolvedUrl("../shaders/Picture.frag.qsb")
+                Behavior on reach {
+                    NumberAnimation { duration: 500; easing.type: Easing.OutCubic }
+                }
+                Behavior on pointerX { SmoothedAnimation { velocity: 520 } }
+                Behavior on pointerY { SmoothedAnimation { velocity: 520 } }
+                NumberAnimation {
+                    id: settle
+                    target: weather
+                    property: "stir"
+                    from: 1
+                    to: 0
+                    duration: 1600
+                    easing.type: Easing.OutQuad
+                }
+                Timer {
+                    interval: 80
+                    running: weather.visible
+                    repeat: true
+                    onTriggered: {
+                        weather.time += 0.08;
+                        weather.clock += 0.08;
+                    }
+                }
+            }
+            MouseArea {
+                id: cursorArea
+                anchors.fill: parent
+                hoverEnabled: true
+                onPositionChanged: settle.restart()
             }
             Small {
                 anchors {
